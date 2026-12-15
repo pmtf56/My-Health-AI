@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "334796798363",
+    "project_id": "my-health-ai-e3190",
+    "storage_bucket": "my-health-ai-e3190.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:334796798363:android:11f9f442a5cbc4ea6a093e",
+        "android_client_info": {
+          "package_name": "com.myhealthai.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA7H60dufhBDP6bvnCZro3uwZ2ipTut0pI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
