@@ -4,121 +4,155 @@ package com.myhealthai.app;
 import android.app.*;
 import android.os.*;
 import android.graphics.Color;
-import android.view.*;
-import android.widget.*;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.view.*;
+import android.view.inputmethod.InputMethodManager;
+import android.content.Context;
+import android.widget.*;
+import java.util.*;
 
 public class MainActivity extends Activity {
 
-    LinearLayout mainLayout;
+    LinearLayout messages;
+    EditText input;
+    ScrollView scroll;
+    TextView loading;
 
-    int bgColor = Color.rgb(12, 18, 32);
-    int cardColor = Color.rgb(25, 35, 55);
-    int accentColor = Color.rgb(0, 200, 170);
+    int bg = Color.rgb(12, 18, 32);
+    int card = Color.rgb(28, 39, 58);
+    int green = Color.rgb(0, 200, 170);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        ScrollView scroll = new ScrollView(this);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(bg);
 
-        mainLayout = new LinearLayout(this);
-        mainLayout.setOrientation(LinearLayout.VERTICAL);
-        mainLayout.setPadding(22, 30, 22, 30);
-        mainLayout.setBackgroundColor(bgColor);
+        LinearLayout header = new LinearLayout(this);
+        header.setPadding(20, 20, 20, 20);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.setBackgroundColor(card);
 
-        scroll.addView(mainLayout);
-        setContentView(scroll);
+        TextView title = new TextView(this);
+        title.setText("🤖 My Health AI");
+        title.setTextSize(23);
+        title.setTextColor(green);
+        title.setTypeface(null, Typeface.BOLD);
 
-        addText("MY HEALTH AI", 27, accentColor, true);
-        addText("Your Personal AI Health Assistant", 14, Color.LTGRAY, false);
+        TextView subtitle = new TextView(this);
+        subtitle.setText("Your Personal Health Assistant");
+        subtitle.setTextColor(Color.LTGRAY);
+        subtitle.setTextSize(13);
 
-        addSpace(30);
+        header.addView(title);
+        header.addView(subtitle);
+        root.addView(header);
 
-        addText("Welcome back,", 17, Color.WHITE, false);
-        addText("Phyo Min Thu 👋", 25, Color.WHITE, true);
+        scroll = new ScrollView(this);
 
-        addSpace(25);
+        messages = new LinearLayout(this);
+        messages.setOrientation(LinearLayout.VERTICAL);
+        messages.setPadding(15, 15, 15, 15);
 
-        addCard("❤️  Health Dashboard",
-                "Monitor your health and wellness.");
+        scroll.addView(messages);
 
-        addCard("🤖  AI Health Assistant",
-                "Ask questions about your health.");
+        root.addView(scroll,
+            new LinearLayout.LayoutParams(
+                -1, 0, 1
+            )
+        );
 
-        addCard("📄  AI Report Analyzer",
-                "Analyze your health reports.");
+        LinearLayout bottom = new LinearLayout(this);
+        bottom.setPadding(10, 10, 10, 10);
+        bottom.setGravity(Gravity.CENTER_VERTICAL);
+        bottom.setBackgroundColor(card);
 
-        addCard("🔔  Health Reminders",
-                "Stay on track with your health routine.");
+        input = new EditText(this);
+        input.setHint("Ask about your health...");
+        input.setTextColor(Color.WHITE);
+        input.setHintTextColor(Color.GRAY);
+        input.setTextSize(15);
+        input.setSingleLine(true);
+        input.setPadding(15, 12, 15, 12);
 
-        addSpace(25);
+        GradientDrawable inputBg = new GradientDrawable();
+        inputBg.setColor(bg);
+        inputBg.setCornerRadius(35);
+        input.setBackground(inputBg);
 
-        addText("Your Health Matters ❤️", 18,
-                accentColor, true);
+        bottom.addView(input,
+            new LinearLayout.LayoutParams(0, -2, 1)
+        );
 
-        addText("Powered by My Health AI",
-                13, Color.LTGRAY, false);
+        Button send = new Button(this);
+        send.setText("Send");
+        send.setTextColor(Color.WHITE);
+        send.setBackgroundTintList(
+            android.content.res.ColorStateList.valueOf(green)
+        );
+
+        bottom.addView(send);
+
+        root.addView(bottom);
+
+        setContentView(root);
+
+        addMessage("Hello Phyo Min Thu! 👋\n\nI'm your My Health AI assistant. How can I help you today?", false);
+
+        send.setOnClickListener(v -> sendMessage());
     }
 
-    void addText(String text, int size,
-                 int color, boolean bold) {
+    void sendMessage() {
+        String message = input.getText().toString().trim();
 
-        TextView tv = new TextView(this);
-        tv.setText(text);
-        tv.setTextSize(size);
-        tv.setTextColor(color);
-        tv.setPadding(0, 5, 0, 5);
+        if (message.isEmpty()) return;
 
-        if (bold) {
-            tv.setTypeface(null, Typeface.BOLD);
-        }
+        addMessage(message, true);
+        input.setText("");
 
-        mainLayout.addView(tv);
+        InputMethodManager imm =
+            (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+
+        imm.hideSoftInputFromWindow(input.getWindowToken(), 0);
+
+        addMessage("Your message has been received. AI connection is not configured yet. OpenAI API integration will be added in the next step.", false);
     }
 
-    void addSpace(int height) {
-        View space = new View(this);
-        mainLayout.addView(space,
-                new LinearLayout.LayoutParams(
-                        1, height));
-    }
+    void addMessage(String text, boolean user) {
 
-    void addCard(String title, String description) {
-
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(20, 20, 20, 20);
+        TextView bubble = new TextView(this);
+        bubble.setText(text);
+        bubble.setTextSize(15);
+        bubble.setTextColor(Color.WHITE);
+        bubble.setPadding(16, 13, 16, 13);
 
         GradientDrawable shape = new GradientDrawable();
-        shape.setColor(cardColor);
-        shape.setCornerRadius(24);
-        card.setBackground(shape);
+        shape.setColor(user ? Color.rgb(0, 130, 115) : card);
+        shape.setCornerRadius(22);
+
+        bubble.setBackground(shape);
 
         LinearLayout.LayoutParams params =
-                new LinearLayout.LayoutParams(
-                        -1, -2);
+            new LinearLayout.LayoutParams(
+                -2, -2
+            );
 
-        params.setMargins(0, 0, 0, 16);
+        params.setMargins(
+            user ? 55 : 0,
+            7,
+            user ? 0 : 55,
+            7
+        );
 
-        card.setLayoutParams(params);
+        params.gravity = user ? Gravity.RIGHT : Gravity.LEFT;
 
-        TextView heading = new TextView(this);
-        heading.setText(title);
-        heading.setTextSize(19);
-        heading.setTextColor(Color.WHITE);
-        heading.setTypeface(null, Typeface.BOLD);
+        bubble.setLayoutParams(params);
 
-        TextView detail = new TextView(this);
-        detail.setText(description);
-        detail.setTextSize(14);
-        detail.setTextColor(Color.LTGRAY);
-        detail.setPadding(0, 10, 0, 0);
+        messages.addView(bubble);
 
-        card.addView(heading);
-        card.addView(detail);
-
-        mainLayout.addView(card);
+        scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
     }
 }
