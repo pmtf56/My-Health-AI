@@ -1,1 +1,378 @@
 
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123d68">
+<title>My Health AI v1.2</title>
+<style>
+:root{font-family:system-ui,"Noto Sans Myanmar",sans-serif;color:#18334b;background:#f1f6fb}
+*{box-sizing:border-box}
+body{margin:0;padding:15px;max-width:760px;margin:auto}
+header{background:linear-gradient(135deg,#123d68,#087f8c);color:white;padding:25px 20px;border-radius:23px;margin-bottom:16px}
+header h1{font-size:25px;margin:0}
+header p{font-size:13px;margin:7px 0 0;opacity:.9}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:13px 0}
+nav a{text-decoration:none;text-align:center;background:white;border:1px solid #e0eaf1;border-radius:12px;padding:10px 2px;font-size:11px;color:#174b6a}
+nav a span{display:block;font-size:20px;margin-bottom:4px}
+.card{background:white;border:1px solid #e0eaf1;border-radius:18px;padding:17px;margin:13px 0;box-shadow:0 4px 15px #163d6810}
+h2{font-size:17px;margin:0 0 13px}
+.muted{font-size:12px;color:#738696;line-height:1.7}
+label{display:block;font-size:13px;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d6e2eb;border-radius:11px;background:white;font:inherit;color:#18334b}
+textarea{min-height:75px}
+button{width:100%;padding:12px;border:0;border-radius:11px;background:#126d87;color:white;font:inherit;font-weight:650;margin-top:11px}
+button.secondary{background:#e8f1f7;color:#174b6a}
+button.danger{background:#a83c45}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#eaf3fa;padding:15px;border-radius:14px;text-align:center}
+.stat strong{display:block;font-size:25px;color:#087f8c}
+.stat span{font-size:12px;color:#627a8d}
+.check{display:flex;align-items:center;gap:9px}
+.check input{width:19px;height:19px}
+#history{white-space:pre-wrap;font-size:13px;line-height:1.8}
+#preview{width:100%;max-height:300px;object-fit:contain;margin-top:12px;border-radius:12px;display:none}
+.chatbox{background:#f1f6fb;padding:13px;border-radius:12px;min-height:80px;white-space:pre-wrap;font-size:13px;line-height:1.7}
+footer{text-align:center;color:#8495a3;font-size:11px;padding:20px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌿 My Health AI</h1>
+<p>Smart Healthcare Companion · Version 1.2</p>
+<p id="greeting">မင်္ဂလာပါ၊ ဖြိုးမင်းသူ</p>
+</header>
+
+<nav>
+<a href="#dashboard"><span>🏠</span>Home</a>
+<a href="#checkin"><span>📝</span>Check-in</a>
+<a href="#reports"><span>📄</span>Reports</a>
+<a href="#assistant"><span>🤖</span>Assistant</a>
+</nav>
+
+<section class="card" id="dashboard">
+<h2>📊 ကျန်းမာရေး Dashboard</h2>
+<div class="grid">
+<div class="stat"><strong id="days">0</strong><span>မှတ်တမ်းရက်</span></div>
+<div class="stat"><strong id="waterCount">0/8</strong><span>ရေသောက်ခွက်</span></div>
+</div>
+</section>
+
+<section class="card">
+<h2>👤 ကိုယ်ရေးအချက်အလက်</h2>
+<label>သင့်အမည်</label>
+<input id="profile" value="ဖြိုးမင်းသူ">
+<button onclick="saveProfile()">အမည်သိမ်းမယ်</button>
+<p class="muted" id="profileSaved"></p>
+</section>
+
+<section class="card" id="checkin">
+<h2>📝 Daily Health Check-in</h2>
+<label>အိပ်ချိန် (နာရီ)</label>
+<input id="sleep" type="number" min="0" max="24" step=".5" placeholder="ဥပမာ 7">
+<label>လှုပ်ရှားမှု</label>
+<select id="activity">
+<option>နည်း</option>
+<option selected>အလယ်အလတ်</option>
+<option>များ</option>
+</select>
+<label>စိတ်အခြေအနေ</label>
+<select id="mood">
+<option>ကောင်း</option>
+<option>ပုံမှန်</option>
+<option>မကောင်း</option>
+</select>
+<label>မှတ်ချက်</label>
+<textarea id="note" placeholder="ဒီနေ့ ဘယ်လိုခံစားရလဲ"></textarea>
+<button onclick="saveCheckin()">မှတ်တမ်းသိမ်းမယ်</button>
+<p class="muted" id="saved"></p>
+</section>
+
+<section class="card">
+<h2>💧 Water Tracker</h2>
+<div class="grid">
+<div>
+<label>နေ့စဉ်ရည်မှန်းချက်</label>
+<input id="goal" type="number" min="1" max="30" value="8">
+</div>
+<div>
+<label>သောက်ပြီး</label>
+<input id="water" type="number" min="0" max="30" value="0">
+</div>
+</div>
+<button onclick="addWater()">💧 ရေတစ်ခွက် ထပ်ပေါင်းမယ်</button>
+<button class="secondary" onclick="resetWater()">ဒီနေ့ ပြန်စမယ်</button>
+</section>
+
+<section class="card" id="reports">
+<h2>📄 AI Health Report Analyzer</h2>
+<p class="muted">ဆေးစစ်ချက် PDF သို့မဟုတ် ဓာတ်ပုံ ရွေးချယ်ပါ။ လက်ရှိ Version မှာ ဖိုင်ရွေးချယ်ခြင်းနှင့် Preview သာ ရရှိပါမယ်။ AI ဖြင့် အမှန်တကယ် ခွဲခြမ်းစိတ်ဖြာရန် Online AI Backend လိုအပ်ပါတယ်။</p>
+<label>Report ဖိုင်ရွေးပါ</label>
+<input type="file" id="report" accept="image/*,.pdf,application/pdf">
+<img id="preview" alt="Report Preview">
+<p id="reportInfo" class="muted"></p>
+<button class="secondary" onclick="clearReport()">ဖိုင်ဖယ်ရှားမယ်</button>
+</section>
+
+<section class="card">
+<h2>⏰ Daily Reminders</h2>
+<div id="tasks"></div>
+<label>Reminder အသစ်</label>
+<input id="newTask" placeholder="ဥပမာ - ည ၁၀ နာရီ အိပ်ရန်">
+<button onclick="addTask()">Reminder ထည့်မယ်</button>
+<p class="muted">ဒီအပိုင်းသည် Checklist ဖြစ်သည်။ ဖုန်း Notification ကို Android Java ဘက်တွင် ဆက်လက်တည်ဆောက်ရပါမယ်။</p>
+</section>
+
+<section class="card" id="historyCard">
+<h2>📚 Health History</h2>
+<div id="history" class="muted">မှတ်တမ်းမရှိသေးပါ။</div>
+<button class="danger" onclick="clearData()">မှတ်တမ်းအားလုံး ဖျက်မယ်</button>
+</section>
+
+<section class="card" id="assistant">
+<h2>🤖 My Health AI Assistant</h2>
+<p id="assistantGreeting">မင်္ဂလာပါ ဖြိုးမင်းသူ။</p>
+<div class="chatbox" id="chat">မင်္ဂလာပါ။ ကျန်းမာရေးအကြောင်း မေးမြန်းနိုင်ပါတယ်။ လက်ရှိမှာ Demo Assistant ဖြစ်ပါတယ်။</div>
+<label>သင့်မေးခွန်း</label>
+<textarea id="question" placeholder="ဥပမာ - ကျန်းမာရေးအတွက် ဘယ်လိုနေထိုင်သင့်လဲ"></textarea>
+<button onclick="askAI()">မေးမြန်းမယ်</button>
+<p class="muted">ဤ Assistant သည် လက်ရှိ Demo ဖြစ်ပြီး Online AI မချိတ်ဆက်ရသေးပါ။</p>
+</section>
+
+<footer>
+My Health AI v1.2<br>
+သင့်ကျန်းမာရေးအတွက် အဖော်ကောင်းတစ်ယောက် 🌿<br>
+ကျန်းမာရေးမှတ်တမ်းသည် ဆရာဝန်၏ ရောဂါရှာဖွေမှုကို အစားမထိုးနိုင်ပါ။
+</footer>
+
+<script>
+const KEY="myHealthAI_v12";
+const PROFILE="myHealthAI_profile_v12";
+
+function today(){
+ return new Date().toLocaleDateString("en-CA");
+}
+
+function defaultData(){
+ return {
+  records:[],
+  water:{date:today(),count:0},
+  tasks:[
+   {name:"ရေသောက်ရန်",done:false},
+   {name:"အနည်းငယ် လမ်းလျှောက်ရန်",done:false},
+   {name:"အိပ်ချိန်အတွက် ပြင်ဆင်ရန်",done:false}
+  ]
+ };
+}
+
+function data(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY));
+  if(!d || !Array.isArray(d.records)) return defaultData();
+  if(!d.water) d.water={date:today(),count:0};
+  if(!Array.isArray(d.tasks)) d.tasks=[];
+  return d;
+ }catch(e){
+  return defaultData();
+ }
+}
+
+function saveData(d){
+ localStorage.setItem(KEY,JSON.stringify(d));
+ render();
+}
+
+function profileName(){
+ return localStorage.getItem(PROFILE)||"ဖြိုးမင်းသူ";
+}
+
+function applyProfile(){
+ const n=profileName();
+ document.getElementById("profile").value=n;
+ document.getElementById("greeting").textContent="မင်္ဂလာပါ၊ "+n;
+ document.getElementById("assistantGreeting").textContent="မင်္ဂလာပါ "+n+"။ သင့်ကျန်းမာရေးအဖော် My Health AI ပါ။";
+}
+
+function saveProfile(){
+ const n=document.getElementById("profile").value.trim()||"ဖြိုးမင်းသူ";
+ localStorage.setItem(PROFILE,n);
+ applyProfile();
+ document.getElementById("profileSaved").textContent="အမည်သိမ်းပြီးပါပြီ ✓";
+}
+
+function refreshWater(d){
+ if(d.water.date!==today()){
+  d.water={date:today(),count:0};
+ }
+ return d;
+}
+
+function render(){
+ let d=refreshWater(data());
+ localStorage.setItem(KEY,JSON.stringify(d));
+
+ document.getElementById("days").textContent=d.records.length;
+ document.getElementById("water").value=d.water.count;
+
+ let goal=Math.max(1,Math.min(30,Number(document.getElementById("goal").value)||8));
+ document.getElementById("waterCount").textContent=d.water.count+"/"+goal;
+
+ document.getElementById("history").textContent=
+ d.records.length?
+ d.records.slice().reverse().map(r=>
+  r.date+"\nအိပ်ချိန် "+(r.sleep||"မဖြည့်")+" နာရီ · လှုပ်ရှားမှု "+r.activity+" · စိတ် "+r.mood+"\n"+(r.note||"")
+ ).join("\n\n"):
+ "မှတ်တမ်းမရှိသေးပါ။";
+
+ const tasks=document.getElementById("tasks");
+ tasks.innerHTML="";
+
+ d.tasks.forEach((t,i)=>{
+  const label=document.createElement("label");
+  label.className="check";
+  const cb=document.createElement("input");
+  cb.type="checkbox";
+  cb.checked=!!t.done;
+  cb.onchange=()=>{
+   const fresh=data();
+   fresh.tasks[i].done=cb.checked;
+   saveData(fresh);
+  };
+  const span=document.createElement("span");
+  span.textContent=t.name;
+  label.append(cb,span);
+  tasks.append(label);
+ });
+}
+
+function saveCheckin(){
+ const sleep=document.getElementById("sleep").value;
+ if(sleep!==""&&(Number(sleep)<0||Number(sleep)>24)){
+  alert("အိပ်ချိန်ကို 0 မှ 24 ကြား ထည့်ပါ။");
+  return;
+ }
+
+ let d=data();
+ d.records=d.records.filter(r=>r.date!==today());
+ d.records.push({
+  date:today(),
+  sleep:sleep,
+  activity:document.getElementById("activity").value,
+  mood:document.getElementById("mood").value,
+  note:document.getElementById("note").value
+ });
+ saveData(d);
+ document.getElementById("saved").textContent="မှတ်တမ်းသိမ်းပြီးပါပြီ ✓";
+}
+
+function addWater(){
+ let d=refreshWater(data());
+ if(d.water.count>=30){
+  alert("တစ်နေ့တာ ရေတွက်မှု အများဆုံး 30 ခွက်အထိပါ။");
+  return;
+ }
+ d.water.count++;
+ saveData(d);
+}
+
+function resetWater(){
+ let d=refreshWater(data());
+ d.water.count=0;
+ saveData(d);
+}
+
+document.getElementById("goal").addEventListener("change",render);
+
+function addTask(){
+ const input=document.getElementById("newTask");
+ const v=input.value.trim();
+ if(!v)return;
+ let d=data();
+ d.tasks.push({name:v,done:false});
+ input.value="";
+ saveData(d);
+}
+
+function clearData(){
+ if(confirm("ကျန်းမာရေးမှတ်တမ်းနှင့် Reminder အားလုံးကို ဖျက်မှာ သေချာပါသလား။")){
+  localStorage.removeItem(KEY);
+  render();
+ }
+}
+
+let reportUrl=null;
+
+document.getElementById("report").addEventListener("change",function(){
+ const file=this.files[0];
+ const preview=document.getElementById("preview");
+ const info=document.getElementById("reportInfo");
+
+ if(reportUrl){
+  URL.revokeObjectURL(reportUrl);
+  reportUrl=null;
+ }
+
+ preview.style.display="none";
+ info.textContent="";
+
+ if(!file)return;
+
+ const isImage=file.type.startsWith("image/");
+ const isPDF=file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf");
+
+ if(!isImage&&!isPDF){
+  alert("PDF သို့မဟုတ် Image ဖိုင်ကိုသာ ရွေးပါ။");
+  this.value="";
+  return;
+ }
+
+ if(file.size>15*1024*1024){
+  alert("ဖိုင်အရွယ်အစား 15MB ထက် မကြီးရပါ။");
+  this.value="";
+  return;
+ }
+
+ reportUrl=URL.createObjectURL(file);
+ info.textContent="ဖိုင်အမည်: "+file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB";
+
+ if(isImage){
+  preview.src=reportUrl;
+  preview.style.display="block";
+ }else{
+  info.textContent+=" · PDF ဖိုင်ရွေးချယ်ပြီးပါပြီ။";
+ }
+});
+
+function clearReport(){
+ document.getElementById("report").value="";
+ document.getElementById("preview").style.display="none";
+ document.getElementById("preview").removeAttribute("src");
+ document.getElementById("reportInfo").textContent="";
+ if(reportUrl){
+  URL.revokeObjectURL(reportUrl);
+  reportUrl=null;
+ }
+}
+
+function askAI(){
+ const q=document.getElementById("question").value.trim();
+ if(!q){
+  alert("မေးခွန်းတစ်ခု ရေးပေးပါ။");
+  return;
+ }
+
+ document.getElementById("chat").textContent=
+ "သင့်မေးခွန်း: "+q+
+ "\n\nကျေးဇူးတင်ပါတယ်။ လက်ရှိ My Health AI သည် Demo Assistant ဖြစ်ပါတယ်။ အမှန်တကယ် AI အဖြေများရရှိရန် Online AI Service ချိတ်ဆက်မှု လိုအပ်ပါတယ်။ ကျန်းမာရေးဆိုင်ရာ စိုးရိမ်ဖွယ်လက္ခဏာများရှိပါက ကျန်းမာရေးပညာရှင်နှင့် တိုင်ပင်ပါ။";
+ document.getElementById("question").value="";
+}
+
+applyProfile();
+render();
+</script>
+
+</body>
+</html>
+
