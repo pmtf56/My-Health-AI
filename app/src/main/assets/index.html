@@ -232,7 +232,49 @@ svg{display:block}
 </div>
 
 <script>window.__dbg&&__dbg('v4-html')</script>
-<script src="app.js" charset="utf-8" onload="__dbg('app.js-loaded')" onerror="__dbg('app.js-LOAD-ERROR')"></script>
-<script>window.__dbg&&__dbg('p-after-main')</script>
-</body>
-</html>
+<script>
+window.__dbg&&__dbg('v4-parsed-OK');
+try{
+
+(function(){
+'use strict';window.__dbg&&__dbg('iife-start');
+var KEY='mhai2';
+var MOODS=['\ud83d\ude1e','\ud83d\ude15','\ud83d\ude10','\ud83d\ude42','\ud83d\ude04'];
+var ACT=['\u1014\u100a\u103a\u1038','\u1021\u101c\u101a\u103a\u1021\u101c\u1010\u103a','\u1019\u103b\u102c\u1038'];
+var WD=['\u1014\u103d\u1031','\u101c\u102c','\u1002\u102b','\u1017\u102f\u1012\u1039\u1013','\u1000\u103c\u102c','\u101e\u1031\u102c','\u1005\u1014\u1031'];
+var TYPES={water:{i:'\ud83d\udca7',t:'\u101b\u1031\u101e\u1031\u102c\u1000\u103a\u101b\u1014\u103a'},med:{i:'\ud83d\udc8a',t:'\u1006\u1031\u1038\u101e\u1031\u102c\u1000\u103a\u101b\u1014\u103a'},sleep:{i:'\ud83d\ude34',t:'\u1021\u102d\u1015\u103a\u101b\u1014\u103a \u1015\u103c\u1004\u103a\u1006\u1004\u103a\u101b\u1014\u103a'},move:{i:'\ud83d\udeb6',t:'\u101c\u103e\u102f\u1015\u103a\u101b\u103e\u102c\u1038\u101b\u1014\u103a'},appt:{i:'\ud83d\udcc5',t:'\u101b\u1000\u103a\u1001\u103b\u102d\u1014\u103a\u1038'},other:{i:'\u23f0',t:''}};
+var RF_MED=['\u101b\u1004\u103a\u1018\u1010\u103a\u1021\u1031\u102c\u1004\u1037\u103a','\u101b\u1004\u103a\u1018\u1010\u103a \u1021\u1031\u102c\u1004\u1037\u103a','\u1021\u101e\u1000\u103a\u101b\u103e\u1030\u1000\u103b\u1015\u103a','\u1021\u101e\u1000\u103a\u101b\u103e\u1030 \u1000\u103b\u1015\u103a','\u1021\u101e\u1000\u103a\u101b\u103e\u1030\u1019\u101d','\u1021\u101e\u1000\u103a\u101b\u103e\u1030\u1001\u1000\u103a','\u101e\u1010\u102d\u101c\u1005\u103a','\u101e\u1010\u102d\u1019\u1031\u1037','\u101c\u1031\u1016\u103c\u1010\u103a','\u1019\u103b\u1000\u103a\u1014\u103e\u102c\u1010\u1005\u103a\u1016\u1000\u103a','\u101e\u103d\u1031\u1038\u1021\u1019\u103b\u102c\u1038\u1000\u103c\u102e\u1038\u1011\u103d\u1000\u103a','\u101e\u103d\u1031\u1038\u1021\u1014\u103a','chest pain',"can't breathe",'cannot breathe','stroke','unconscious'];
+var RF_CRISIS=['\u101e\u1031\u1001\u103b\u1004\u103a','\u1021\u101e\u1000\u103a\u1019\u101b\u103e\u1004\u103a\u1001\u103b\u1004\u103a','\u1000\u102d\u102f\u101a\u1037\u103a\u1000\u102d\u102f\u101a\u103a\u1000\u102d\u102f\u101e\u1010\u103a','\u1000\u102d\u102f\u101a\u1037\u103a\u1000\u102d\u102f\u101a\u103a\u1000\u102d\u102f \u101e\u1010\u103a','\u1000\u102d\u102f\u101a\u1037\u103a\u1000\u102d\u102f\u101a\u103a\u1000\u102d\u102f\u1011\u102d\u1001\u102d\u102f\u1000\u103a','suicide','kill myself','self-harm','self harm'];
+
+var $=function(s,r){return (r||document).querySelector(s)};
+var pad=function(n){return String(n).padStart(2,'0')};
+function dstr(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function parseDs(ds){var p=ds.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}
+function addDays(ds,n){var d=parseDs(ds);d.setDate(d.getDate()+n);return dstr(d)}
+function today(){return dstr()}
+function lastDays(n){var a=[],t=today();for(var i=n-1;i>=0;i--)a.push(addDays(t,-i));return a}
+function el(tag,props){
+  var e=document.createElement(tag);props=props||{};
+  Object.keys(props).forEach(function(k){var v=props[k];
+    if(k==='class')e.className=v;else if(k==='text')e.textContent=v;
+    else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);
+    else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)});
+  for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null||c===false)continue;
+    (Array.isArray(c)?c:[c]).forEach(function(x){e.append(x&&x.nodeType?x:document.createTextNode(String(x)))})}
+  return e}
+function on(sel,ev,fn){$(sel).addEventListener(ev,fn)}
+function N(){return window.Native||null}
+
+/* ---------- state ---------- */
+function defaults(){return{v:2,nextId:100,
+  profile:{name:'\u1016\u103c\u102d\u102f\u1038\u1019\u1004\u103a\u1038\u101e\u1030',waterGoal:8,sleepGoal:7},
+  days:{},
+  habits:[{id:'h1',title:'\u101c\u1019\u103a\u1038\u101c\u103b\u103e\u1031\u102c\u1000\u103a\u101b\u1014\u103a'},{id:'h2',title:'\u1021\u102d\u1015\u103a\u1001\u103b\u102d\u1014\u103a\u1021\u1010\u103d\u1000\u103a \u1015\u103c\u1004\u103a\u1006\u1004\u103a\u101b\u1014\u103a'}],
+  reminders:[],chat:[],
+  settings:{endpoint:'',token:'',includeSummary:false,provider:'firebase',fbModel:'gemini-3.5-flash'},
+  lock:{salt:'',hash:''}}}
+function load(){
+  var d=defaults();
+  try{var r=JSON.parse(localStorage.getItem(KEY));
+    if(r&&r.v===2){d.nextId=r.nextId||100;d.days=r.days||{};d.habits=Array.isArray(r.habits)?r.habits:d.habits;
+      d.reminders=Array.isArray(r.reminders)?r.reminders:[];d.chat=Array.isArray(r
