@@ -2,6 +2,18 @@
 <html lang="my">
 <head>
 <meta charset="utf-8">
+<script>
+(function(){
+ var lines=[];
+ function box(){var b=document.getElementById('dbg');if(!b){b=document.createElement('div');b.id='dbg';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#fff3cd;color:#000;font:12px monospace;padding:4px;white-space:pre-wrap;pointer-events:none;max-height:35vh;overflow:hidden';(document.body||document.documentElement).appendChild(b)}return b}
+ function log(t){lines.push(t);lines=lines.slice(-6);box().textContent=lines.join('\n')}
+ window.addEventListener('error',function(e){log('ERR: '+e.message+' @line '+e.lineno)});
+ window.addEventListener('unhandledrejection',function(e){log('REJ: '+(e.reason&&e.reason.message||e.reason))});
+ document.addEventListener('DOMContentLoaded',function(){log('loaded Native='+(typeof window.Native)+' tabs='+document.querySelectorAll('#nav button').length)});
+ document.addEventListener('click',function(e){var t=e.target;log('click '+t.tagName+(t.id?'#'+t.id:'')+' '+((t.dataset&&t.dataset.tab)||''))},true);
+ document.addEventListener('touchstart',function(e){log('touch '+e.target.tagName)},true);
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>My Health AI</title>
@@ -293,27 +305,4 @@ window.__back=function(){
 /* ---------- PIN lock ---------- */
 function fallbackHash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)}
 function hashPin(s){try{var n=N();if(n&&n.sha256){var r=n.sha256(s);if(r)return r}}catch(e){}return fallbackHash(s)}
-function randSalt(){var a=new Uint8Array(8);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(x){return pad(x.toString(16))}).join('')}
-var failCount=0,lockedUntil=0;
-function lockApp(){
-  if(!S.lock.hash)return;
-  $('#lock').style.display='flex';$('#lockPin').value='';$('#lockMsg').textContent='';}
-window.__lock=lockApp;
-function tryUnlock(){
-  var now=Date.now();
-  if(now<lockedUntil){$('#lockMsg').textContent='ခဏစောင့်ပါ ('+Math.ceil((lockedUntil-now)/1000)+' စက္ကန့်)';return}
-  var pin=$('#lockPin').value;
-  if(hashPin(S.lock.salt+pin)===S.lock.hash){failCount=0;$('#lock').style.display='none';$('#lockPin').value=''}
-  else{failCount++;$('#lockPin').value='';
-    if(failCount>=5){lockedUntil=Date.now()+30000;failCount=0;$('#lockMsg').textContent='အကြိမ်ရေများလွန်းသည်။ ၃၀ စက္ကန့် စောင့်ပါ။'}
-    else $('#lockMsg').textContent='PIN မမှန်ပါ။'}}
-function applySecure(){var n=N();if(n&&n.setSecure){try{n.setSecure(!!S.lock.hash)}catch(e){}}}
-document.addEventListener('visibilitychange',function(){
-  if(document.hidden)lockApp();
-  else if(lastDay!==today()){renderAll();fillCheckin()}});
-
-/* ---------- tabs ---------- */
-var lastDay=today();
-function showTab(name){
-  tab=name;
-  document.querySelectorAll('.tab').fo
+function randSalt(){var a=new Uint8Array(8);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(x){return pad(x.
