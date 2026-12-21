@@ -5,9 +5,9 @@
 <script>
 (function(){
  var errs=[],marks=[],clicks=[];
- function box(){var b=document.getElementById('dbg');if(!b){b=document.createElement('div');b.id='dbg';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#fff3cd;color:#000;font:11px monospace;padding:4px;white-space:pre-wrap;pointer-events:none;max-height:40vh;overflow:hidden';(document.body||document.documentElement).appendChild(b)}return b}
+ function box(){var b=document.getElementById('dbg');if(!b){b=document.createElement('div');b.id='dbg';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#fff3cd;color:#000;font:11px monospace;padding:4px;white-space:pre-wrap;pointer-events:none;max-height:55vh;overflow:hidden';(document.body||document.documentElement).appendChild(b)}return b}
  function show(){box().textContent='MARKS: '+marks.join(' > ')+'\n'+errs.join('\n')+'\nCLICKS: '+clicks.slice(-3).join(', ')}
- window.__dbg=function(t){marks.push(t);show()};
+ window.__dbg=function(t){marks.push(t);show()};marks.push('UA '+(navigator.userAgent.match(/Chrome\/[\d.]+/)||['?'])[0]);
  window.addEventListener('error',function(e){errs.push('ERR: '+e.message+' @'+e.lineno+':'+e.colno);errs=errs.slice(0,4);show()});
  window.addEventListener('unhandledrejection',function(e){errs.push('REJ: '+(e.reason&&e.reason.message||e.reason));show()});
  document.addEventListener('DOMContentLoaded',function(){marks.push('DOM');show()});
@@ -231,9 +231,9 @@ svg{display:block}
   <p class="mut" id="lockMsg"></p>
 </div>
 
-<script>
+<script type="text/plain" id="mainjs">
 (function(){
-'use strict';window.__dbg&&__dbg('start');
+'use strict';
 var KEY='mhai2';
 var MOODS=['😞','😕','😐','🙂','😄'];
 var ACT=['နည်း','အလယ်အလတ်','များ'];
@@ -305,4 +305,4 @@ window.__back=function(){
 /* ---------- PIN lock ---------- */
 function fallbackHash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)}
 function hashPin(s){try{var n=N();if(n&&n.sha256){var r=n.sha256(s);if(r)return r}}catch(e){}return fallbackHash(s)}
-function randSalt(){var a=new Uint8Array(8);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(x){return pad(
+function randSalt(){var a=new Uint8Array(8);crypto.g
