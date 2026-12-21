@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <script>
 (function(){
- var lines=[];
- function box(){var b=document.getElementById('dbg');if(!b){b=document.createElement('div');b.id='dbg';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#fff3cd;color:#000;font:12px monospace;padding:4px;white-space:pre-wrap;pointer-events:none;max-height:35vh;overflow:hidden';(document.body||document.documentElement).appendChild(b)}return b}
- function log(t){lines.push(t);lines=lines.slice(-6);box().textContent=lines.join('\n')}
- window.addEventListener('error',function(e){log('ERR: '+e.message+' @line '+e.lineno)});
- window.addEventListener('unhandledrejection',function(e){log('REJ: '+(e.reason&&e.reason.message||e.reason))});
- document.addEventListener('DOMContentLoaded',function(){log('loaded Native='+(typeof window.Native)+' tabs='+document.querySelectorAll('#nav button').length)});
- document.addEventListener('click',function(e){var t=e.target;log('click '+t.tagName+(t.id?'#'+t.id:'')+' '+((t.dataset&&t.dataset.tab)||''))},true);
- document.addEventListener('touchstart',function(e){log('touch '+e.target.tagName)},true);
+ var errs=[],marks=[],clicks=[];
+ function box(){var b=document.getElementById('dbg');if(!b){b=document.createElement('div');b.id='dbg';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#fff3cd;color:#000;font:11px monospace;padding:4px;white-space:pre-wrap;pointer-events:none;max-height:40vh;overflow:hidden';(document.body||document.documentElement).appendChild(b)}return b}
+ function show(){box().textContent='MARKS: '+marks.join(' > ')+'\n'+errs.join('\n')+'\nCLICKS: '+clicks.slice(-3).join(', ')}
+ window.__dbg=function(t){marks.push(t);show()};
+ window.addEventListener('error',function(e){errs.push('ERR: '+e.message+' @'+e.lineno+':'+e.colno);errs=errs.slice(0,4);show()});
+ window.addEventListener('unhandledrejection',function(e){errs.push('REJ: '+(e.reason&&e.reason.message||e.reason));show()});
+ document.addEventListener('DOMContentLoaded',function(){marks.push('DOM');show()});
+ document.addEventListener('click',function(e){var t=e.target;clicks.push(t.tagName+((t.dataset&&t.dataset.tab)||''));show()},true);
 })();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -233,7 +233,7 @@ svg{display:block}
 
 <script>
 (function(){
-'use strict';
+'use strict';window.__dbg&&__dbg('start');
 var KEY='mhai2';
 var MOODS=['😞','😕','😐','🙂','😄'];
 var ACT=['နည်း','အလယ်အလတ်','များ'];
@@ -305,4 +305,4 @@ window.__back=function(){
 /* ---------- PIN lock ---------- */
 function fallbackHash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)}
 function hashPin(s){try{var n=N();if(n&&n.sha256){var r=n.sha256(s);if(r)return r}}catch(e){}return fallbackHash(s)}
-function randSalt(){var a=new Uint8Array(8);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(x){return pad(x.
+function randSalt(){var a=new Uint8Array(8);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(x){return pad(
