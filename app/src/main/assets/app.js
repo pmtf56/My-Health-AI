@@ -1,5 +1,8 @@
+window.__dbg&&__dbg('parsed-OK');
+try{
+
 (function(){
-'use strict';
+'use strict';window.__dbg&&__dbg('iife-start');
 var KEY='mhai2';
 var MOODS=['😞','😕','😐','🙂','😄'];
 var ACT=['နည်း','အလယ်အလတ်','များ'];
@@ -274,5 +277,4 @@ async function sendChat(){
   if(!aiReady()){renderAI();toast(aiProvider()==='server'?'Server URL နှင့် Token အရင်ထည့်ပါ':'Firebase AI သည် Android App ထဲမှာသာ အလုပ်လုပ်ပါတယ်');return}
   pushChat('user',text);inp.value='';
   var rf=redFlag(text);
-  if(rf==='medical')pushChat('alert','⚠️ အရေးပေါ်လက္ခဏာ ဖြစ်နိုင်ပါတယ်။ App မှာ ဆက်မမေးဘဲ ဒေသဆိုင်ရာ အရေးပေါ်ဝန်ဆောင်မှု သို့မဟုတ် အနီးဆုံး ဆေးရုံ/ဆရာဝန်ထံ ချက်ချင်း ဆက်သွယ်ပါ။');
-  if(rf==='crisis')pushChat('alert','💛 သင့်အတွက် စိတ်ပူပါတယ်။ အခု 
+  if(rf==='medical')pushChat('alert','⚠️ အရေးပေါ်လက္ခဏာ ဖြစ်နိုင်ပါတယ်။ App မှာ ဆက်မမေးဘဲ ဒေသဆိုင်ရာ အရေးပေါ်ဝန်ဆောင်မှု သို့မဟုတ် အနီးဆုံး ဆေးရုံ/ဆရာဝန်ထံ ချက်ချင်း ဆက်သွယ်ပ
