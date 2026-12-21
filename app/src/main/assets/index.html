@@ -10,7 +10,7 @@
  window.__dbg=function(t){marks.push(t);show()};marks.push('UA '+(navigator.userAgent.match(/Chrome\/[\d.]+/)||['?'])[0]);
  window.addEventListener('error',function(e){errs.push('ERR: '+e.message+' @'+e.lineno+':'+e.colno);errs=errs.slice(0,4);show()});
  window.addEventListener('unhandledrejection',function(e){errs.push('REJ: '+(e.reason&&e.reason.message||e.reason));show()});
- document.addEventListener('DOMContentLoaded',function(){marks.push('DOM');show()});
+ document.addEventListener('DOMContentLoaded',function(){marks.push('DOM rs='+document.readyState);show()});
  document.addEventListener('click',function(e){var t=e.target;clicks.push(t.tagName+((t.dataset&&t.dataset.tab)||''));show()},true);
 })();
 </script>
@@ -60,7 +60,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--pri);flex:none}
 svg{display:block}
 </style>
 </head>
-<body>
+<body><script>window.__dbg&&__dbg('p-body-start')</script>
 <header class="hero"><h1>🌿 My Health AI</h1><p id="greet"></p></header>
 
 <main>
@@ -231,78 +231,8 @@ svg{display:block}
   <p class="mut" id="lockMsg"></p>
 </div>
 
-<script type="text/plain" id="mainjs">
-(function(){
-'use strict';
-var KEY='mhai2';
-var MOODS=['😞','😕','😐','🙂','😄'];
-var ACT=['နည်း','အလယ်အလတ်','များ'];
-var WD=['နွေ','လာ','ဂါ','ဗုဒ္ဓ','ကြာ','သော','စနေ'];
-var TYPES={water:{i:'💧',t:'ရေသောက်ရန်'},med:{i:'💊',t:'ဆေးသောက်ရန်'},sleep:{i:'😴',t:'အိပ်ရန် ပြင်ဆင်ရန်'},move:{i:'🚶',t:'လှုပ်ရှားရန်'},appt:{i:'📅',t:'ရက်ချိန်း'},other:{i:'⏰',t:''}};
-var RF_MED=['ရင်ဘတ်အောင့်','ရင်ဘတ် အောင့်','အသက်ရှူကျပ်','အသက်ရှူ ကျပ်','အသက်ရှူမဝ','အသက်ရှူခက်','သတိလစ်','သတိမေ့','လေဖြတ်','မျက်နှာတစ်ဖက်','သွေးအများကြီးထွက်','သွေးအန်','chest pain',"can't breathe",'cannot breathe','stroke','unconscious'];
-var RF_CRISIS=['သေချင်','အသက်မရှင်ချင်','ကိုယ့်ကိုယ်ကိုသတ်','ကိုယ့်ကိုယ်ကို သတ်','ကိုယ့်ကိုယ်ကိုထိခိုက်','suicide','kill myself','self-harm','self harm'];
-
-var $=function(s,r){return (r||document).querySelector(s)};
-var pad=function(n){return String(n).padStart(2,'0')};
-function dstr(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
-function parseDs(ds){var p=ds.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}
-function addDays(ds,n){var d=parseDs(ds);d.setDate(d.getDate()+n);return dstr(d)}
-function today(){return dstr()}
-function lastDays(n){var a=[],t=today();for(var i=n-1;i>=0;i--)a.push(addDays(t,-i));return a}
-function el(tag,props){
-  var e=document.createElement(tag);props=props||{};
-  Object.keys(props).forEach(function(k){var v=props[k];
-    if(k==='class')e.className=v;else if(k==='text')e.textContent=v;
-    else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);
-    else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)});
-  for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null||c===false)continue;
-    (Array.isArray(c)?c:[c]).forEach(function(x){e.append(x&&x.nodeType?x:document.createTextNode(String(x)))})}
-  return e}
-function on(sel,ev,fn){$(sel).addEventListener(ev,fn)}
-function N(){return window.Native||null}
-
-/* ---------- state ---------- */
-function defaults(){return{v:2,nextId:100,
-  profile:{name:'ဖြိုးမင်းသူ',waterGoal:8,sleepGoal:7},
-  days:{},
-  habits:[{id:'h1',title:'လမ်းလျှောက်ရန်'},{id:'h2',title:'အိပ်ချိန်အတွက် ပြင်ဆင်ရန်'}],
-  reminders:[],chat:[],
-  settings:{endpoint:'',token:'',includeSummary:false,provider:'firebase',fbModel:'gemini-3.5-flash'},
-  lock:{salt:'',hash:''}}}
-function load(){
-  var d=defaults();
-  try{var r=JSON.parse(localStorage.getItem(KEY));
-    if(r&&r.v===2){d.nextId=r.nextId||100;d.days=r.days||{};d.habits=Array.isArray(r.habits)?r.habits:d.habits;
-      d.reminders=Array.isArray(r.reminders)?r.reminders:[];d.chat=Array.isArray(r.chat)?r.chat:[];
-      Object.assign(d.profile,r.profile||{});Object.assign(d.settings,r.settings||{});Object.assign(d.lock,r.lock||{})}}catch(e){}
-  return d}
-var S=load();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('သိမ်းလို့မရပါ (ဖုန်းမှာ နေရာမလောက်နိုင်ပါ)')}}
-function nextId(){S.nextId=(S.nextId||100)+1;return S.nextId}
-function dayRec(ds,create){var d=S.days[ds];if(!d&&create){d=S.days[ds]={water:0,done:{}}}if(d&&!d.done)d.done={};return d}
-
-/* ---------- UI helpers ---------- */
-var toastTimer;
-function toast(msg){var t=$('.toast');if(t)t.remove();t=el('div',{class:'toast',text:msg});document.body.append(t);clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.remove()},2200)}
-var tab='home',modals=0;
-function syncBack(){var n=N();if(n&&n.setCanGoBack){try{n.setCanGoBack(modals>0||tab!=='home')}catch(e){}}}
-function ask(msg,okText,danger){
-  return new Promise(function(res){
-    var ov=el('div',{class:'overlay modal'});
-    function done(v){ov.remove();modals--;syncBack();res(v)}
-    ov._close=function(){done(false)};
-    ov.append(el('div',{class:'dlg'},el('p',{text:msg}),
-      el('div',{class:'row'},
-        el('button',{class:'btn ghost',text:'မလုပ်တော့ဘူး',onclick:function(){done(false)}}),
-        el('button',{class:'btn'+(danger?' danger':''),text:okText||'အတည်ပြုမယ်',onclick:function(){done(true)}}))));
-    document.body.append(ov);modals++;syncBack()})}
-window.__back=function(){
-  var m=document.querySelectorAll('.modal');
-  if(m.length){m[m.length-1]._close();return true}
-  if(tab!=='home'){showTab('home');return true}
-  return false};
-
-/* ---------- PIN lock ---------- */
-function fallbackHash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)}
-function hashPin(s){try{var n=N();if(n&&n.sha256){var r=n.sha256(s);if(r)return r}}catch(e){}return fallbackHash(s)}
-function randSalt(){var a=new Uint8Array(8);crypto.g
+<script>window.__dbg&&__dbg('p-before-main')</script>
+<script src="app.js" onload="__dbg('app.js-loaded')" onerror="__dbg('app.js-LOAD-ERROR')"></script>
+<script>window.__dbg&&__dbg('p-after-main')</script>
+</body>
+</html>
