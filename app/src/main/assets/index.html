@@ -1,1 +1,319 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>My Health AI</title>
+<style>
+:root{--pri:#0f766e;--pri-d:#115e59;--bg:#f4f8f7;--card:#fff;--line:#dbe9e5;--txt:#16302d;--mut:#5d7a76;--soft:#e8f3ef;--bad:#b3261e;--warn:#fff4e5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,"Noto Sans Myanmar","Myanmar Text",sans-serif;font-size:16px;line-height:1.75}
+body{padding:10px 14px 86px;max-width:640px;margin:0 auto}
+.hero{background:var(--pri);color:#fff;border-radius:20px;padding:16px 18px;margin-bottom:12px}
+.hero h1{margin:0;font-size:22px;line-height:1.4}.hero p{margin:2px 0 0;opacity:.92;font-size:14px}
+.tab{display:none}.tab.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0;box-shadow:0 2px 8px #0f766e0d}
+h2{font-size:17px;margin:0 0 8px;line-height:1.5}
+.mut{color:var(--mut);font-size:13px;line-height:1.6}
+label.l{display:block;font-size:14px;margin:10px 0 4px}
+input,select,textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid #c6dad4;border-radius:10px;background:#fff;color:var(--txt)}
+textarea{min-height:76px;resize:vertical}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--pri);flex:none}
+.btn{font:inherit;font-weight:650;background:var(--pri);color:#fff;border:0;border-radius:12px;padding:11px 14px;width:100%;margin-top:10px}
+.btn:active{background:var(--pri-d)}.btn.ghost{background:var(--soft);color:var(--pri-d)}.btn.danger{background:var(--bad)}.btn.sm{width:auto;padding:6px 12px;margin:0;font-size:14px}
+.row{display:flex;gap:10px}.row>*{flex:1}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--soft);border-radius:12px;padding:8px 4px;text-align:center}.stat strong{display:block;font-size:21px;color:var(--pri);line-height:1.4}.stat span{font-size:12px;color:var(--mut)}
+.moods{display:flex;gap:8px}.moods button{flex:1;font-size:26px;padding:6px 0;border:2px solid var(--line);border-radius:12px;background:#fff}.moods button.on{border-color:var(--pri);background:var(--soft)}
+.big{font-size:34px;font-weight:700;color:var(--pri);text-align:center;line-height:1.3}
+.track{height:12px;background:var(--soft);border-radius:8px;overflow:hidden;margin:6px 0 4px}.track i{display:block;height:100%;background:var(--pri);width:0;border-radius:8px;transition:width .25s}
+.item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #edf4f1}.item:last-child{border-bottom:0}
+.item .t{flex:1;min-width:0;overflow-wrap:anywhere}.item .s{font-size:12px;color:var(--mut)}
+.x{background:none;border:0;color:var(--mut);font-size:18px;padding:4px 8px}
+.done .t{text-decoration:line-through;color:var(--mut)}
+.alert{background:var(--warn);border:1px solid #f0c987;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.7}
+.alert.red{background:#fdecea;border-color:#f3b4ae}
+#chatBox{max-height:340px;overflow:auto;background:#f5faf8;border-radius:12px;padding:8px}
+.msg{padding:9px 12px;border-radius:12px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.msg.u{background:#d9f0e8;margin-left:28px}.msg.a{background:#fff;border:1px solid var(--line);margin-right:28px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.chip{font:inherit;font-size:13px;background:var(--soft);color:var(--pri-d);border:0;border-radius:16px;padding:5px 11px}
+#nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:2px;z-index:20}
+#nav button{flex:1;font:inherit;font-size:11px;background:none;border:0;padding:6px 0 5px;color:var(--mut);line-height:1.4}
+#nav button b{display:block;font-size:20px;font-weight:400}#nav button.on{color:var(--pri);font-weight:700}
+.overlay{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;z-index:50;padding:24px}
+.dlg{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:360px}.dlg p{margin:0 0 6px}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
+#lock>*{max-width:320px;width:100%}#lock input{text-align:center;font-size:24px;letter-spacing:8px}
+.toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:#16302d;color:#fff;padding:9px 16px;border-radius:20px;font-size:14px;z-index:60;max-width:88%;text-align:center}
+svg{display:block}
+</style>
+</head>
+<body>
+<header class="hero"><h1>🌿 My Health AI</h1><p id="greet"></p></header>
 
+<main>
+<!-- ===== HOME ===== -->
+<section id="t-home" class="tab active">
+  <div class="grid3">
+    <div class="stat"><strong id="st-streak">0</strong><span>ဆက်တိုက် check-in ရက်</span></div>
+    <div class="stat"><strong id="st-water">0/8</strong><span>ရေသောက်ခွက်</span></div>
+    <div class="stat"><strong id="st-ci">—</strong><span>ဒီနေ့ check-in</span></div>
+  </div>
+
+  <div class="card">
+    <h2>📝 နေ့စဉ် Check-in</h2>
+    <label class="l" for="sleep">မနေ့ည အိပ်ချိန် (နာရီ)</label>
+    <input id="sleep" type="number" inputmode="decimal" min="0" max="24" step="0.5" placeholder="ဥပမာ 7">
+    <label class="l" for="activity">ဒီနေ့ လှုပ်ရှားမှု</label>
+    <select id="activity"><option>နည်း</option><option selected>အလယ်အလတ်</option><option>များ</option></select>
+    <label class="l">စိတ်အခြေအနေ</label>
+    <div class="moods" id="moodPick">
+      <button data-v="1">😞</button><button data-v="2">😕</button><button data-v="3">😐</button><button data-v="4">🙂</button><button data-v="5">😄</button>
+    </div>
+    <label class="l" for="note">မှတ်ချက် (ရှိလျှင်)</label>
+    <textarea id="note" maxlength="500" placeholder="ဒီနေ့ ခံစားရတာတွေ..."></textarea>
+    <button class="btn" id="btnSaveCi">မှတ်တမ်းသိမ်းမယ်</button>
+  </div>
+
+  <div class="card">
+    <h2>💧 ရေသောက် Tracker</h2>
+    <div class="big"><span id="waterNum">0</span><span class="mut"> / <span id="waterGoalLbl">8</span> ခွက်</span></div>
+    <div class="track"><i id="waterBar"></i></div>
+    <div class="row"><button class="btn" id="btnWaterPlus">+ တစ်ခွက်</button><button class="btn ghost" id="btnWaterMinus">− တစ်ခွက်ပြန်လျှော့</button></div>
+  </div>
+
+  <div class="card">
+    <h2>✅ ဒီနေ့ လုပ်ရန်စာရင်း</h2>
+    <div id="habitList"></div>
+    <label class="l" for="newHabit">စာရင်းအသစ် ထည့်ရန်</label>
+    <div class="row"><input id="newHabit" maxlength="60" placeholder="ဥပမာ - ဗီတာမင်သောက်ရန်" style="flex:3"><button class="btn sm" id="btnAddHabit" style="flex:1">ထည့်</button></div>
+    <p class="mut">ဒီစာရင်းကို နေ့တိုင်း အသစ်ပြန်စပါတယ် (စာရင်းအမည်တွေ မပျောက်ပါ)။</p>
+  </div>
+</section>
+
+<!-- ===== REPORT ===== -->
+<section id="t-report" class="tab">
+  <div class="card"><h2>📊 ပြီးခဲ့သော ၇ ရက်</h2><div id="rpSummary"></div></div>
+  <div class="card"><h2>😴 အိပ်ချိန် (နာရီ)</h2><div id="chSleep"></div><p class="mut">မျဉ်းစက်က ဆက်တင်မှာ သတ်မှတ်ထားတဲ့ ရည်မှန်းချိန်ဖြစ်ပါတယ်။</p></div>
+  <div class="card"><h2>💧 ရေသောက်ခွက်</h2><div id="chWater"></div></div>
+  <div class="card"><h2>🙂 စိတ်အခြေအနေ</h2><div id="chMood"></div></div>
+  <p class="mut">ဒီအစီရင်ခံစာက သင့်ကိုယ်ပိုင်မှတ်တမ်း အနှစ်ချုပ်သာ ဖြစ်ပါတယ်။ ဆရာဝန်၏ စစ်ဆေးမှုကို အစားမထိုးပါ။</p>
+</section>
+
+<!-- ===== REMINDERS ===== -->
+<section id="t-reminders" class="tab">
+  <div id="notifBanner"></div>
+  <div class="card">
+    <h2>⏰ Reminder အသစ်</h2>
+    <label class="l" for="rmType">အမျိုးအစား</label>
+    <select id="rmType">
+      <option value="water">💧 ရေသောက်ရန်</option><option value="med">💊 ဆေးသောက်ရန်</option><option value="sleep">😴 အိပ်ရန် ပြင်ဆင်ရန်</option>
+      <option value="move">🚶 လှုပ်ရှားရန်</option><option value="appt">📅 ရက်ချိန်း (တစ်ကြိမ်)</option><option value="other">⏰ အခြား</option>
+    </select>
+    <label class="l" for="rmTitle">စာသား</label>
+    <input id="rmTitle" maxlength="60" placeholder="ဥပမာ - ရေတစ်ခွက်သောက်ပါ">
+    <div class="row">
+      <div><label class="l" for="rmTime">အချိန်</label><input id="rmTime" type="time" value="09:00"></div>
+      <div id="rmDateWrap" style="display:none"><label class="l" for="rmDate">ရက်စွဲ</label><input id="rmDate" type="date"></div>
+    </div>
+    <button class="btn" id="btnAddRem">Reminder ထည့်မယ်</button>
+    <button class="btn ghost" id="btnPreset">အကြံပြု Reminder များ တစ်ခါတည်းထည့်မယ်</button>
+  </div>
+  <div class="card"><h2>သင့် Reminder များ</h2><div id="remList"></div>
+    <p class="mut">ရက်စွဲမပါသော Reminder က နေ့တိုင်း ထပ်ကာထပ်ကာ အသိပေးပါမယ်။ ဖုန်း battery saver / Doze ကြောင့် မိနစ်အနည်းငယ် နောက်ကျနိုင်ပါတယ်။</p>
+    <button class="btn ghost" id="btnTestNotif">Notification စမ်းပို့ကြည့်မယ်</button>
+  </div>
+</section>
+
+<!-- ===== AI ===== -->
+<section id="t-ai" class="tab">
+  <div class="card">
+    <h2>🤖 My Health AI Assistant</h2>
+    <div id="aiWarn"></div>
+    <div id="chatBox"></div>
+    <div class="chips" id="chips"></div>
+    <label class="l" for="chatInput">မေးချင်တာ ရေးပါ</label>
+    <textarea id="chatInput" maxlength="1000" placeholder="ဥပမာ - အိပ်ချိန် ပုံမှန်ဘယ်လောက်လိုအပ်သလဲ။"></textarea>
+    <button class="btn" id="btnSend">AI ကို မေးမယ်</button>
+    <button class="btn ghost" id="btnClearChat">စကားပြောမှတ်တမ်း ဖျက်မယ်</button>
+    <p class="mut">AI အဖြေများသည် အထွေထွေအချက်အလက်သာဖြစ်ပြီး ဆရာဝန်၏ စစ်ဆေးမှု၊ ရောဂါရှာဖွေမှု၊ ကုသမှုကို အစားမထိုးပါ။ အရေးပေါ်လက္ခဏာရှိပါက ဒေသဆိုင်ရာ အရေးပေါ်ဝန်ဆောင်မှုကို ချက်ချင်းဆက်သွယ်ပါ။</p>
+  </div>
+</section>
+
+<!-- ===== SETTINGS ===== -->
+<section id="t-settings" class="tab">
+  <div class="card">
+    <h2>👤 ကိုယ်ရေး</h2>
+    <label class="l" for="setName">အမည်</label><input id="setName" maxlength="40">
+    <div class="row">
+      <div><label class="l" for="setWater">ရေသောက်ရည်မှန်းချက် (ခွက်)</label><input id="setWater" type="number" inputmode="numeric" min="1" max="30"></div>
+      <div><label class="l" for="setSleep">အိပ်ချိန်ရည်မှန်းချက် (နာရီ)</label><input id="setSleep" type="number" inputmode="decimal" min="1" max="14" step="0.5"></div>
+    </div>
+    <button class="btn" id="btnSaveProfile">သိမ်းမယ်</button>
+  </div>
+
+  <div class="card">
+    <h2>🔒 App Lock (PIN)</h2>
+    <p class="mut" id="lockState"></p>
+    <div id="lockSet">
+      <label class="l" for="pinNew">PIN အသစ် (ဂဏန်း ၄ မှ ၆ လုံး)</label><input id="pinNew" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+      <label class="l" for="pinNew2">PIN ထပ်ရိုက်ပါ</label><input id="pinNew2" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+      <button class="btn" id="btnSetPin">PIN သတ်မှတ်မယ်</button>
+      <p class="mut">PIN မေ့သွားရင် App data ဖျက်မှသာ ပြန်ဖွင့်နိုင်ပြီး မှတ်တမ်းအားလုံး ပျောက်ပါမယ်။ ဒါကြောင့် Backup အရင်လုပ်ထားပါ။</p>
+    </div>
+    <div id="lockRemove" style="display:none">
+      <label class="l" for="pinCur">လက်ရှိ PIN</label><input id="pinCur" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+      <button class="btn ghost" id="btnRemovePin">PIN ဖယ်ရှားမယ်</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🌐 AI ချိတ်ဆက်မှု</h2>
+    <label class="l" for="setProvider">AI ကို ဘယ်လိုခေါ်မလဲ</label>
+    <select id="setProvider">
+      <option value="firebase">Firebase AI Logic (Gemini) - App ထဲကနေ တိုက်ရိုက်</option>
+      <option value="server">ကိုယ်ပိုင် Server (OpenAI/အခြား)</option>
+    </select>
+    <div id="fbFields">
+      <label class="l" for="setModel">Gemini model နာမည်</label><input id="setModel" autocomplete="off" placeholder="gemini-3.5-flash">
+    </div>
+    <div id="srvFields" style="display:none">
+      <label class="l" for="setEndpoint">Server URL (https://)</label><input id="setEndpoint" type="url" placeholder="https://your-server.example.com" autocomplete="off">
+      <label class="l" for="setToken">Access Token (Server ရဲ့ APP_TOKEN)</label><input id="setToken" type="password" autocomplete="off">
+    </div>
+    <label class="item" style="border:0"><input id="setSummary" type="checkbox"><span class="t">AI ကို မေးတဲ့အခါ ပြီးခဲ့တဲ့ ၇ ရက် မှတ်တမ်းအနှစ်ချုပ် (အိပ်ချိန်၊ လှုပ်ရှားမှု၊ စိတ်၊ ရေ) ပါ ပို့မယ်။ မှတ်ချက်စာသား မပို့ပါ။</span></label>
+    <button class="btn" id="btnSaveServer">သိမ်းမယ်</button>
+    <button class="btn ghost" id="btnTestServer">ချိတ်ဆက်မှု စမ်းမယ်</button>
+    <p class="mut" id="srvMsg">API Key ကို ဒီ App ထဲ ဘယ်တော့မှ မထည့်ပါနှင့်။ Firebase နည်းမှာ key ကူးထည့်စရာ မလိုပါ။</p>
+  </div>
+
+  <div class="card">
+    <h2>💾 Backup နှင့် ဒေတာ</h2>
+    <p class="mut">မှတ်တမ်းတွေက ဒီဖုန်းထဲမှာပဲ သိမ်းထားပါတယ်။ Backup စာသား (JSON) ကို ကူးပြီး ကိုယ့်ကိုယ်ကိုယ် စာပို့/note ထဲသိမ်းထားနိုင်ပါတယ်။ Token နှင့် AI စကားပြောမှတ်တမ်း မပါပါ။</p>
+    <div class="row"><button class="btn" id="btnShare">Share လုပ်မယ်</button><button class="btn ghost" id="btnCopy">ကူးယူမယ်</button></div>
+    <label class="l" for="impText">Backup ပြန်သွင်းရန် (JSON ကို ဒီမှာ paste လုပ်ပါ)</label>
+    <textarea id="impText" placeholder='{"app":"my-health-ai",...}'></textarea>
+    <button class="btn ghost" id="btnImport">ပြန်သွင်းမယ်</button>
+    <button class="btn danger" id="btnDeleteAll">မှတ်တမ်းအားလုံး ဖျက်မယ်</button>
+    <p class="mut" id="dataMsg"></p>
+  </div>
+
+  <p class="mut" style="text-align:center">My Health AI v2.1.0 · အချက်အလက်များကို ဖုန်းထဲတွင်သာ သိမ်းသည်။ AI ကို မေးမှသာ မေးခွန်း (နှင့် ခွင့်ပြုထားလျှင် မှတ်တမ်းအနှစ်ချုပ်) ကို AI service (Firebase/Gemini သို့မဟုတ် သင့် Server) သို့ ပို့သည်။</p>
+</section>
+</main>
+
+<nav id="nav">
+  <button data-tab="home" class="on"><b>🏠</b>ဒီနေ့</button>
+  <button data-tab="report"><b>📊</b>အစီရင်ခံ</button>
+  <button data-tab="reminders"><b>⏰</b>Reminder</button>
+  <button data-tab="ai"><b>🤖</b>AI</button>
+  <button data-tab="settings"><b>⚙️</b>ဆက်တင်</button>
+</nav>
+
+<div id="lock">
+  <div style="font-size:48px">🔒</div>
+  <h2>My Health AI</h2>
+  <p class="mut">PIN ရိုက်ထည့်ပါ</p>
+  <input id="lockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+  <button class="btn" id="lockBtn">ဖွင့်မယ်</button>
+  <p class="mut" id="lockMsg"></p>
+</div>
+
+<script>
+(function(){
+'use strict';
+var KEY='mhai2';
+var MOODS=['😞','😕','😐','🙂','😄'];
+var ACT=['နည်း','အလယ်အလတ်','များ'];
+var WD=['နွေ','လာ','ဂါ','ဗုဒ္ဓ','ကြာ','သော','စနေ'];
+var TYPES={water:{i:'💧',t:'ရေသောက်ရန်'},med:{i:'💊',t:'ဆေးသောက်ရန်'},sleep:{i:'😴',t:'အိပ်ရန် ပြင်ဆင်ရန်'},move:{i:'🚶',t:'လှုပ်ရှားရန်'},appt:{i:'📅',t:'ရက်ချိန်း'},other:{i:'⏰',t:''}};
+var RF_MED=['ရင်ဘတ်အောင့်','ရင်ဘတ် အောင့်','အသက်ရှူကျပ်','အသက်ရှူ ကျပ်','အသက်ရှူမဝ','အသက်ရှူခက်','သတိလစ်','သတိမေ့','လေဖြတ်','မျက်နှာတစ်ဖက်','သွေးအများကြီးထွက်','သွေးအန်','chest pain',"can't breathe",'cannot breathe','stroke','unconscious'];
+var RF_CRISIS=['သေချင်','အသက်မရှင်ချင်','ကိုယ့်ကိုယ်ကိုသတ်','ကိုယ့်ကိုယ်ကို သတ်','ကိုယ့်ကိုယ်ကိုထိခိုက်','suicide','kill myself','self-harm','self harm'];
+
+var $=function(s,r){return (r||document).querySelector(s)};
+var pad=function(n){return String(n).padStart(2,'0')};
+function dstr(d){d=d||new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function parseDs(ds){var p=ds.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}
+function addDays(ds,n){var d=parseDs(ds);d.setDate(d.getDate()+n);return dstr(d)}
+function today(){return dstr()}
+function lastDays(n){var a=[],t=today();for(var i=n-1;i>=0;i--)a.push(addDays(t,-i));return a}
+function el(tag,props){
+  var e=document.createElement(tag);props=props||{};
+  Object.keys(props).forEach(function(k){var v=props[k];
+    if(k==='class')e.className=v;else if(k==='text')e.textContent=v;
+    else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);
+    else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)});
+  for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null||c===false)continue;
+    (Array.isArray(c)?c:[c]).forEach(function(x){e.append(x&&x.nodeType?x:document.createTextNode(String(x)))})}
+  return e}
+function on(sel,ev,fn){$(sel).addEventListener(ev,fn)}
+function N(){return window.Native||null}
+
+/* ---------- state ---------- */
+function defaults(){return{v:2,nextId:100,
+  profile:{name:'ဖြိုးမင်းသူ',waterGoal:8,sleepGoal:7},
+  days:{},
+  habits:[{id:'h1',title:'လမ်းလျှောက်ရန်'},{id:'h2',title:'အိပ်ချိန်အတွက် ပြင်ဆင်ရန်'}],
+  reminders:[],chat:[],
+  settings:{endpoint:'',token:'',includeSummary:false,provider:'firebase',fbModel:'gemini-3.5-flash'},
+  lock:{salt:'',hash:''}}}
+function load(){
+  var d=defaults();
+  try{var r=JSON.parse(localStorage.getItem(KEY));
+    if(r&&r.v===2){d.nextId=r.nextId||100;d.days=r.days||{};d.habits=Array.isArray(r.habits)?r.habits:d.habits;
+      d.reminders=Array.isArray(r.reminders)?r.reminders:[];d.chat=Array.isArray(r.chat)?r.chat:[];
+      Object.assign(d.profile,r.profile||{});Object.assign(d.settings,r.settings||{});Object.assign(d.lock,r.lock||{})}}catch(e){}
+  return d}
+var S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('သိမ်းလို့မရပါ (ဖုန်းမှာ နေရာမလောက်နိုင်ပါ)')}}
+function nextId(){S.nextId=(S.nextId||100)+1;return S.nextId}
+function dayRec(ds,create){var d=S.days[ds];if(!d&&create){d=S.days[ds]={water:0,done:{}}}if(d&&!d.done)d.done={};return d}
+
+/* ---------- UI helpers ---------- */
+var toastTimer;
+function toast(msg){var t=$('.toast');if(t)t.remove();t=el('div',{class:'toast',text:msg});document.body.append(t);clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.remove()},2200)}
+var tab='home',modals=0;
+function syncBack(){var n=N();if(n&&n.setCanGoBack){try{n.setCanGoBack(modals>0||tab!=='home')}catch(e){}}}
+function ask(msg,okText,danger){
+  return new Promise(function(res){
+    var ov=el('div',{class:'overlay modal'});
+    function done(v){ov.remove();modals--;syncBack();res(v)}
+    ov._close=function(){done(false)};
+    ov.append(el('div',{class:'dlg'},el('p',{text:msg}),
+      el('div',{class:'row'},
+        el('button',{class:'btn ghost',text:'မလုပ်တော့ဘူး',onclick:function(){done(false)}}),
+        el('button',{class:'btn'+(danger?' danger':''),text:okText||'အတည်ပြုမယ်',onclick:function(){done(true)}}))));
+    document.body.append(ov);modals++;syncBack()})}
+window.__back=function(){
+  var m=document.querySelectorAll('.modal');
+  if(m.length){m[m.length-1]._close();return true}
+  if(tab!=='home'){showTab('home');return true}
+  return false};
+
+/* ---------- PIN lock ---------- */
+function fallbackHash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)}
+function hashPin(s){try{var n=N();if(n&&n.sha256){var r=n.sha256(s);if(r)return r}}catch(e){}return fallbackHash(s)}
+function randSalt(){var a=new Uint8Array(8);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(x){return pad(x.toString(16))}).join('')}
+var failCount=0,lockedUntil=0;
+function lockApp(){
+  if(!S.lock.hash)return;
+  $('#lock').style.display='flex';$('#lockPin').value='';$('#lockMsg').textContent='';}
+window.__lock=lockApp;
+function tryUnlock(){
+  var now=Date.now();
+  if(now<lockedUntil){$('#lockMsg').textContent='ခဏစောင့်ပါ ('+Math.ceil((lockedUntil-now)/1000)+' စက္ကန့်)';return}
+  var pin=$('#lockPin').value;
+  if(hashPin(S.lock.salt+pin)===S.lock.hash){failCount=0;$('#lock').style.display='none';$('#lockPin').value=''}
+  else{failCount++;$('#lockPin').value='';
+    if(failCount>=5){lockedUntil=Date.now()+30000;failCount=0;$('#lockMsg').textContent='အကြိမ်ရေများလွန်းသည်။ ၃၀ စက္ကန့် စောင့်ပါ။'}
+    else $('#lockMsg').textContent='PIN မမှန်ပါ။'}}
+function applySecure(){var n=N();if(n&&n.setSecure){try{n.setSecure(!!S.lock.hash)}catch(e){}}}
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden)lockApp();
+  else if(lastDay!==today()){renderAll();fillCheckin()}});
+
+/* ---------- tabs ---------- */
+var lastDay=today();
+function showTab(name){
+  tab=name;
+  document.querySelectorAll('.tab').fo
